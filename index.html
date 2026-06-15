@@ -100,33 +100,30 @@
       <button onclick="nextStep(4)">Ver a explicação matemática</button>
     </div>
 
-    <!-- ETAPA 4: LABORATÓRIO DE COEFICIENTES -->
+    <!-- ETAPA 4: LABORATÓRIO MELHORADO -->
     <div id="step-4" class="step">
       <h2>4. Laboratório dos Coeficientes</h2>
-      <p>A trajetória original é descrita por <span style="font-family: monospace; font-weight:bold; color:var(--brand)">h(t) = -1t² + 6t + 0</span>.</p>
-      <p>Use os controles abaixo para alterar a realidade e veja o que cada número faz com o gráfico ao lado:</p>
+      <div class="info-box" style="background: #fffbeb; border-color: #fcd34d;">
+        <p><b>O Truque de Ouro:</b> A linha amarela tracejada mostra a "Mira" do chute (como a bola voaria se não houvesse gravidade). A curva azul é a realidade.</p>
+      </div>
+      <p>Use os controles abaixo para separar os efeitos:</p>
       
       <div class="sliders">
         <div class="slider-row">
           <label>Gravidade (a):</label>
-          <input type="range" id="sliderA" min="-3" max="3" step="0.5" value="-1" oninput="updateLab()">
+          <input type="range" id="sliderA" min="-3" max="0" step="0.5" value="-1" oninput="updateLab()">
           <span id="valA" class="val-badge">-1</span>
         </div>
         <div class="slider-row">
-          <label>Força do chute (b):</label>
+          <label>Força da Mira (b):</label>
           <input type="range" id="sliderB" min="-2" max="10" step="1" value="6" oninput="updateLab()">
           <span id="valB" class="val-badge">6</span>
-        </div>
-        <div class="slider-row">
-          <label>Altura inicial (c):</label>
-          <input type="range" id="sliderC" min="0" max="10" step="1" value="0" oninput="updateLab()">
-          <span id="valC" class="val-badge">0</span>
         </div>
       </div>
 
       <div class="question-box">
-        <p>O que acontece visualmente quando você muda o coeficiente <b>a</b> de negativo para positivo?</p>
-        <textarea id="qC" placeholder="A curva passa a..."></textarea>
+        <p>Qual dos botões (A ou B) altera a "rampa reta" amarela por onde a bola tenta subir no início?</p>
+        <textarea id="qC" placeholder="O botão que muda a direção inicial é..."></textarea>
       </div>
 
       <button onclick="resetLabAndNext(5)">Restaurar chute e Avançar</button>
@@ -145,7 +142,7 @@
       <button onclick="nextStep(6)">Caçar o Vértice</button>
     </div>
 
-    <!-- ETAPA 6: CAÇA AO VÉRTICE CLICÁVEL -->
+    <!-- ETAPA 6 -->
     <div id="step-6" class="step">
       <h2>6. Caça ao Vértice</h2>
       <p>O <b>Vértice</b> é o ponto máximo (ou mínimo) de uma parábola.</p>
@@ -181,33 +178,30 @@
   window.addEventListener('resize', () => { resize(); renderState(); });
   resize();
 
-  // Estados globais
   let currentStep = 1;
   let animTime = 0;
   let isAnimating = false;
   let vertexFound = false;
   
-  // Variáveis da Função Lab (Iniciam com os valores do chute padrão)
   let labA = -1;
   let labB = 6;
   let labC = 0;
   
-  // Função padrão (narrativa)
   function getH(t) { return -1 * t * t + 6 * t; }
-  // Função dinâmica (laboratório etapa 4)
   function getLabH(t) { return labA * t * t + labB * t + labC; }
-  // Função da pista (etapa 7)
   function getSkateH(t) { return 1 * t * t - 6 * t + 10; }
+  
+  // Função que cria a Linha de Mira Reta (Equação da Reta sem gravidade: h = bt + c)
+  function getMiraH(t) { return labB * t + labC; }
 
-  // Mapeamento
-  function mapX(t) { return 60 + (t * (canvas.width - 120) / 6); } // Mostra t de 0 a 6
-  function mapY(h) { return canvas.height - 50 - (h * (canvas.height - 100) / 10); } // h de 0 a 10m
+  function mapX(t) { return 60 + (t * (canvas.width - 120) / 6); }
+  function mapY(h) { return canvas.height - 50 - (h * (canvas.height - 100) / 10); }
 
   function drawBackground(showGrid) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     if (currentStep < 7) {
-      ctx.fillStyle = '#065f46'; // Grama
+      ctx.fillStyle = '#065f46';
       ctx.fillRect(0, mapY(0), canvas.width, canvas.height);
     }
 
@@ -222,10 +216,10 @@
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
         ctx.fillText(i + 's', x - 8, canvas.height - 15);
       }
-      for(let j=-2; j<=10; j+=2) {
+      for(let j=-2; j<=15; j+=2) {
         let y = mapY(j);
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-        ctx.fillText(j + 'm', 15, y + 5);
+        if(j >= 0 && j <= 10) ctx.fillText(j + 'm', 15, y + 5);
       }
     }
   }
@@ -234,7 +228,7 @@
     if ((currentStep >= 2 && currentStep < 7 && currentStep !== 4) && !isAnimating) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
       for(let t=1; t<6; t++) {
-        if(t===3 && currentStep >= 6) continue; // Pula o vértice para o aluno clicar
+        if(t===3 && currentStep >= 6) continue;
         let h = getH(t);
         ctx.beginPath(); ctx.arc(mapX(t), mapY(h), 4, 0, Math.PI*2); ctx.fill();
         ctx.font = '12px Arial';
@@ -277,10 +271,30 @@
   }
 
   function drawTrail(upToT, mode = 'normal') {
+    // Desenha a "Linha de Mira" se estiver no laboratório
+    if (mode === 'lab') {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(252, 211, 77, 0.8)'; // Amarelo tracejado
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 10]);
+      ctx.moveTo(mapX(0), mapY(getMiraH(0)));
+      ctx.lineTo(mapX(6), mapY(getMiraH(6)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      // Texto indicador da mira
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '14px Arial';
+      let textH = getMiraH(3);
+      if (textH > 15) textH = 15;
+      ctx.fillText('Linha de Mira (b)', mapX(3.5), mapY(getMiraH(3.5)) - 10);
+    }
+
+    // Desenha a trajetória da bola
     ctx.beginPath();
-    ctx.strokeStyle = mode === 'skate' ? '#60a5fa' : 'rgba(255, 255, 255, 0.5)';
+    ctx.strokeStyle = mode === 'skate' ? '#60a5fa' : (mode === 'lab' ? '#60a5fa' : 'rgba(255, 255, 255, 0.5)');
     ctx.lineWidth = 4;
-    ctx.setLineDash([8, 8]);
+    ctx.setLineDash(mode === 'lab' ? [] : [8, 8]); // Linha contínua no lab para contrastar com a mira tracejada
     for(let t=0; t<=upToT; t+=0.1) {
       let h = mode === 'normal' ? getH(t) : (mode === 'lab' ? getLabH(t) : getSkateH(t));
       if(t===0) ctx.moveTo(mapX(t), mapY(h));
@@ -292,13 +306,11 @@
 
   function renderState() {
     if (currentStep === 4) {
-      // MODO LABORATÓRIO
       drawBackground(true);
       drawTrail(6, 'lab');
-      drawBall(3, 'lab'); // Mostra a bola parada no meio do caminho para ver a altura
+      drawBall(3, 'lab');
     } 
     else if (currentStep < 7) {
-      // MODO NORMAL (História)
       drawBackground(currentStep >= 2);
       drawTrail(isAnimating ? animTime : 6);
       drawCoordinates();
@@ -309,7 +321,6 @@
       drawBall(isAnimating ? animTime : 6);
     } 
     else {
-      // CONTRAEXEMPLO
       drawBackground(true);
       drawTrail(6, 'skate');
       
@@ -322,8 +333,6 @@
       drawBall(animTime, 'skate');
     }
   }
-
-  // --- Lógicas de Interação ---
 
   function startKick() {
     isAnimating = true; animTime = 0;
@@ -344,20 +353,17 @@
   function updateLab() {
     labA = parseFloat(document.getElementById('sliderA').value);
     labB = parseFloat(document.getElementById('sliderB').value);
-    labC = parseFloat(document.getElementById('sliderC').value);
     
     document.getElementById('valA').innerText = labA;
     document.getElementById('valB').innerText = labB;
-    document.getElementById('valC').innerText = labC;
     renderState();
   }
 
   function resetLabAndNext(step) {
-    labA = -1; labB = 6; labC = 0; // Volta para o padrão narrativo
+    labA = -1; labB = 6; labC = 0; 
     nextStep(step);
   }
 
-  // Evento de Clique (Etapa 6)
   canvas.addEventListener('click', (e) => {
     if (currentStep !== 6 || vertexFound) return;
     
@@ -365,17 +371,15 @@
     const clickX = e.clientX - rect.left;
     const clickY = e.clientY - rect.top;
     
-    // Coordenadas reais do vértice (3, 9) mapeadas para pixels
     const targetX = mapX(3);
     const targetY = mapY(9);
     
-    // Calcula a distância do clique para o alvo
     const distance = Math.sqrt(Math.pow(clickX - targetX, 2) + Math.pow(clickY - targetY, 2));
     
     const feedback = document.getElementById('feedbackClick');
     feedback.style.display = 'block';
 
-    if (distance < 30) { // Raio de 30px de tolerância
+    if (distance < 30) { 
       vertexFound = true;
       feedback.className = 'success';
       feedback.innerHTML = '🎯 Na mosca! Você encontrou o Vértice em (3, 9)!';
@@ -404,7 +408,6 @@
     renderState();
   }
 
-  // --- Sistema de Salvamento (Relatório em Arquivo) ---
   function downloadReport() {
     const nome = document.getElementById('qNome').value || 'Aluno_Anonimo';
     const qA = document.getElementById('qA').value || 'Sem resposta';
@@ -430,7 +433,7 @@ R: ${qA}
 2. O que aconteceria se a gravidade não existisse?
 R: ${qB}
 
-3. O que acontece visualmente quando muda o coeficiente 'a' para positivo?
+3. Qual dos botões (A ou B) altera a "rampa reta" amarela por onde a bola tenta subir no início?
 R: ${qC}
 
 4. Quais foram os dois segundos exatos em que a bola estava no chão?
@@ -441,7 +444,6 @@ Atividade de Investigação Matemática
 ========================================
     `;
 
-    // Cria um arquivo de texto e força o download
     const blob = new Blob([relatorioText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -455,7 +457,6 @@ Atividade de Investigação Matemática
     alert('Relatório gerado com sucesso! Envie o arquivo baixado para o(a) professor(a).');
   }
 
-  // Init
   renderState(); drawBall(0);
 </script>
 </body>
